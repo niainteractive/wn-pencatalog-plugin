@@ -43,6 +43,7 @@
                                data-gall="penphotos-{{ listKey }}"
                                title="Open the full photo">
                                 <img src="/member-photo/{{ row.id }}?v={{ row.updated_ts }}"
+                                     width="54" height="54"
                                      alt="Photo of {{ (row.item ? row.item.model : row.pen_model) ?: 'this pen' }}">
                             </a>
                         {% endif %}
