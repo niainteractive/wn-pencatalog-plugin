@@ -220,6 +220,37 @@ redirect = "login"
 {% component 'inkLog' %}
 ```
 
+### What the member list does
+
+`[memberList]` renders the whole member page: an add-a-pen form, then one card per physical pen.
+
+- **Adding.** A select of published pens plus Add. The add is idempotent — adding a pen already on
+  the list writes nothing and says nothing, so a refreshed link cannot invent a pen. A second
+  physical pen of the same model comes from that row's **Add another version** link. A pen the
+  catalogue does not list is added by typing make and model into the two fields under the select.
+- **The action row** reads `Ink it | Add another version | Remove`, with a `|` between the choices
+  because three bare text links are hard to tell apart. The wish list starts `I bought it |
+  I gifted it`; the gift list starts with a `Gifted` badge. Each link renders only when it applies,
+  so a pen outside the catalogue has neither `Ink it` nor `Add another version`.
+- **The editor** holds price paid, date, nib grind, the owner's own rating (1–10, half points),
+  colour, a photo, and notes. Notes is a three-line textarea; Save sits at the end of the form.
+- **The photo** shows as a 54px thumbnail. Clicking it opens the full-size file in a lightbox, and
+  the arrows move through the other photos in the same list rather than the whole page.
+
+### Theme requirements
+
+The plugin ships its own component markup, but three things belong to the theme:
+
+- **Bootstrap 5.** `btn-default`, `btn-block`, `label`/`label-default` and `input-sm` do not exist
+  in BS5, and Antra resets `button { border:none; background:transparent }`, so a button wearing a
+  dead class renders as bare text — which is exactly how the Save button once looked. Use
+  `btn-primary`, `w-100`, `badge`, and `form-control-sm`.
+- **`.tb-pen-thumb`** — the thumbnail's float and 54px sizing live in a theme class rather than
+  inline, so the anchor wrapping the image cannot collapse. Copy the rule from `tinebook.css`, and
+  keep `width`/`height` attributes on the `<img>` so the size holds before the sheet loads.
+- **VenoBox (optional)** — the lightbox needs an init for `.venobox` somewhere in the theme's JS.
+  Without it the thumbnail is an ordinary link to the image, which still works but leaves the page.
+
 ### Optional: members.htm
 
 A landing page for the member area. `[suggestPen]` is the only component it needs;

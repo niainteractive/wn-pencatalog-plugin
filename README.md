@@ -225,34 +225,67 @@ with the pen. Terms must match the vocabulary exactly; `nationality`, `material`
 `nib-size`, `nib-material`, `ink-system` and the single-select `nib-swappable` are the groups to
 fill. Rating is 1-10 in half points.
 
-### Member lists and the ink log (1.0.8)
+### Member lists (1.0.34)
 
-Signed-in members keep two private lists against the catalogue: favorites and owned
-(`member_pens`, one row per `(user, item, list)`, so a pen can be both wanted and owned).
-The catalogue remains the source of truth for what a pen *is*; the member row holds only
-their relationship to it — price paid, date acquired, nib, notes. Deleting a catalogue
-item therefore strands member rows, which is why unpublishing is preferred.
+Signed-in members keep three private lists against the catalogue — **owned** (`/mypens`),
+**wish** (`/wishlist`) and **gift** (`/gifts`). The catalogue stays the source of truth for what a
+pen *is*; a member row holds only their relationship to one **physical pen**.
+
+**One row is one pen.** The unique key on `(user_id, item_id, list)` is gone (1.0.32) and `quantity`
+is retired, so two Jinhao X450s in different colours are two rows, each carrying its own colour,
+price, photo, nib and recipient. Counting a shelf is counting rows, never summing a quantity.
+
+| Field | Meaning |
+|---|---|
+| `price_paid`, `acquired_on`, `condition`, `nib_grind`, `variant_color`, `serial_no` | per-copy facts |
+| `recipient` | gift list only — who the pen is for |
+| `notes` | free text, edited in a three-line box |
+| `member_rating` | the owner's own score, 1–10 with half points |
+| `photo` | a file under `storage/app/member-photos/`, never served statically |
+| `pen_make`, `pen_model` | a pen the catalogue does not list (`item_id` NULL) |
+| `status` | owned / wanted / gifted |
+
+**`member_rating` is not the catalogue rating.** `Item.rating` describes the model and reaches the
+list template as `row.rating`; `member_rating` is what the owner thinks of the pen in their hand, so
+two copies of one model can score differently. `MemberPen::setMemberRatingAttribute()` rounds to the
+nearest half and stores nothing outside 1–10, so a hand-made POST cannot leave 99 in the column.
+
+**Adding.** A plain add is idempotent — adding a pen already on the list changes nothing, so a
+refreshed link cannot invent a pen. A second pen comes from the row's **Add another version** link
+(`copy=1`), which always creates. A pen the catalogue does not list is added by make and model.
+
+**Editing.** `MemberPen::EDITABLE` is the single list of saveable fields, read by both save paths —
+the AJAX `onSaveRow` handler and the plain `POST /favorites/update` route. A field added to one and
+not the other is silently dropped, so change that constant rather than the handlers.
+
+**Photo.** Uploaded per row (jpg/png/webp, 6 MB), stored outside the media library and streamed
+through `GET member-photo/{row}`, which checks ownership first. The list shows a 54px thumbnail that
+opens the full-size file in a lightbox — markup only, because Antra already ships and initialises
+VenoBox. Keep `width`/`height` attributes on the `<img>` so the thumbnail survives a theme whose CSS
+has not loaded yet.
 
 State changes go through plain routes in `routes.php` rather than the AJAX framework:
 
 | Route | Does |
 |---|---|
-| `GET favorites/add` · `GET favorites/remove` | add or remove in either list |
-| `GET favorites/bought` | move a favorites row onto the owned list, folding quantities if already owned |
-| `POST favorites/update` | save the per-row fields (needs `_token`) |
+| `GET favorites/add` | add a pen; `copy=1` forces a new copy instead |
+| `GET favorites/remove` | remove **by `row_id`**; the item-level form deletes every copy and is reserved for the pen page's "I do not own this" toggle |
+| `GET favorites/bought` · `GET favorites/gifted` | move the row between lists, keeping colour, price, photo and rating |
+| `POST favorites/update` | save the per-row fields and an uploaded photo (needs `_token`) |
+| `GET member-photo/{row}` | stream the member's own photo after an ownership check |
 | `POST ink-log/add` · `GET ink-log/clean` · `GET ink-log/remove` | fill and clean entries |
 
-Two gotchas worth keeping in mind:
+Three gotchas worth keeping in mind:
 
 - **`\Auth::getUser()`, not `\Auth::guard('web')`.** Winter's user plugin swaps in its own
-  `AuthManager`, which has no `guard()` method; calling it throws. The same manager has no
-  `check()` either. `getUser()` is the one that works.
-- **The AJAX framework was not usable here.** Snowboard sends no CSRF token, so a
-  `data-request` button failed silently. Links plus one POST form with a rendered `_token`
-  cover the same ground, work with JavaScript off, and are testable with curl. The one
-  exception is the optimistic star/plus toggle in the layout, which paints instantly and
-  fires the same URL with `fetch()`; if the request fails it reverts.
+  `AuthManager`, which has no `guard()` method; calling it throws. The same manager has no `check()`
+  either. `getUser()` is the one that works.
+- **The AJAX framework needs `{% framework extras %}`** immediately after jQuery in the scripts
+  partial. Without it every `data-request` form submits nothing and says nothing.
+- **A posted field the route does not read still returns a normal 302.** Adding a field to the
+  template alone is a no-op: template, handler and `routes.php` must change together, and the row
+  must be read back from the table — the redirect proves only that the request ran.
 
-The ink log is one row per fill, "current" while `cleaned_on` is null — so the same table
-answers both "what is inked right now" and "what have I used", and cleaning a pen is a
-date stamp rather than a move between tables.
+The ink log is one row per fill, "current" while `cleaned_on` is null — so the same table answers
+both "what is inked right now" and "what have I used", and cleaning a pen is a date stamp rather
+than a move between tables.
