@@ -136,11 +136,44 @@ class Item extends Model
      */
     public function beforeSave()
     {
+        $this->model_sort = static::naturalSortKey($this->model);
+
         if ($this->rating === null || $this->rating === '') {
             $this->rating = null;
         } else {
             $this->rating = round(((float) $this->rating) * 2) / 2;
         }
+    }
+
+    /**
+     * A sort key that orders model numbers the way a person reads them: every
+     * run of digits is zero-padded to a fixed width, so "231" sorts before
+     * "1841" and "M200" before "M1000", while text still compares as text.
+     *
+     * Kept as a stored column (model_sort) rather than a query expression so
+     * SQLite/MySQL agree and pagination stays a plain indexed ORDER BY.
+     */
+    public static function naturalSortKey($value)
+    {
+        $value = mb_strtolower(trim((string) $value));
+
+        if ($value === '') {
+            return '';
+        }
+
+        $parts = preg_split('/(\d+)/', $value, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+        $key = '';
+
+        foreach ($parts as $part) {
+            if (ctype_digit($part)) {
+                $digits = ltrim($part, '0');
+                $key .= str_pad($digits === '' ? '0' : $digits, 10, '0', STR_PAD_LEFT);
+            } else {
+                $key .= $part;
+            }
+        }
+
+        return $key;
     }
 
     /** The Nib Swappable term (single-select group), or null. */
@@ -267,7 +300,7 @@ class Item extends Model
     public static function getSelectOptions()
     {
         $out = [];
-        foreach (static::with('brand')->orderBy('model')->get() as $item) {
+        foreach (static::with('brand')->orderBy('model_sort')->orderBy('model')->get() as $item) {
             $out[$item->id] = trim(($item->brand ? $item->brand->name : '') . ' ' . $item->model);
         }
         return $out;

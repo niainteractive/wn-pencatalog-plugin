@@ -124,7 +124,14 @@ class CatalogTable extends ComponentBase
         if ($sort === 'brand') {
             $query->leftJoin('niainteractive_pencatalog_makes as mk', 'mk.id', '=', 'niainteractive_pencatalog_items.make_id')
                   ->orderBy('mk.name', $dir)
+                  ->orderBy('niainteractive_pencatalog_items.model_sort', $dir)
+                  ->orderBy('niainteractive_pencatalog_items.model', $dir)
                   ->select('niainteractive_pencatalog_items.*');
+        } elseif ($sort === 'model') {
+            // Model sorts on the natural-sort key, not the raw string: digit runs
+            // compare as numbers, so 231 sits before 1841 and M200 before M1000.
+            $query->orderBy('niainteractive_pencatalog_items.model_sort', $dir)
+                  ->orderBy('niainteractive_pencatalog_items.model', $dir);
         } else {
             $query->orderBy('niainteractive_pencatalog_items.' . $sort, $dir);
         }

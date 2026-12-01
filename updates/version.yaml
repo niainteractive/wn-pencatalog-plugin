@@ -53,6 +53,10 @@
     - "Remove the current photo with a checkbox on the row; replacing one deletes the old file"
     - add_variant_fields_to_member_pens.php
 
+1.0.33:
+    - "The catalogue orders model numbers as numbers, not strings: 231 now sorts before 1841, and M200 before M1000. A stored natural-sort key keeps paging a plain indexed ORDER BY."
+    - add_model_sort_key.php
+
 1.0.31:
     - "The table publishes the active search, make and rating values, so a sidebar rendered by the theme can show what is currently filtering the list. The header search now lands on /pens?q=."
 
