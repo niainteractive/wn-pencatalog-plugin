@@ -38,8 +38,13 @@
                 <div class="row">
                     <div class="col-sm-7">
                         {% if row.photo %}
-                            <img src="/member-photo/{{ row.id }}?v={{ row.updated_ts }}" alt=""
-                                 style="height:54px; width:54px; object-fit:cover; float:left; margin:0 12px 0 0; border-radius:4px;">
+                            <a class="venobox tb-pen-thumb"
+                               href="/member-photo/{{ row.id }}?v={{ row.updated_ts }}"
+                               data-gall="penphotos-{{ listKey }}"
+                               title="Open the full photo">
+                                <img src="/member-photo/{{ row.id }}?v={{ row.updated_ts }}"
+                                     alt="Photo of {{ (row.item ? row.item.model : row.pen_model) ?: 'this pen' }}">
+                            </a>
                         {% endif %}
                         <strong>
                             {% if row.item %}
