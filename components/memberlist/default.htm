@@ -62,26 +62,33 @@
                             {% else %}
                                 not in the catalogue
                             {% endif %}
+                            {% if row.member_rating %}<span style="color:#bbb;"> &middot; </span><span style="color:#8a6d3b;" title="Your rating">my {{ row.member_rating + 0 }} / 10</span>{% endif %}
                         </div>
                     </div>
-                    <div class="col-sm-5" style="text-align:right;">
+                    <div class="col-sm-5 tb-pen-actions" style="text-align:right;">
+                        {% set listPage = listKey == 'owned' ? 'mypens' : (listKey == 'gift' ? 'gifts' : 'wishlist') %}
                         {% if listKey == 'wish' %}
-                            <a class="btn btn-link" style="color:#2c5f45;padding-right:12px;"
-                               href="/favorites/bought?row_id={{ row.id }}&return=/wishlist">I bought it</a>
-                            <a class="btn btn-link" style="color:#7a3e9d;padding-right:12px;"
-                               href="/favorites/gifted?row_id={{ row.id }}&return=/wishlist">I gifted it</a>
+                            <a class="btn btn-link" style="color:#2c5f45;"
+                               href="/favorites/bought?row_id={{ row.id }}&amp;return=/wishlist">I bought it</a>
+                            <span class="tb-sep">|</span>
+                            <a class="btn btn-link" style="color:#7a3e9d;"
+                               href="/favorites/gifted?row_id={{ row.id }}&amp;return=/wishlist">I gifted it</a>
+                            <span class="tb-sep">|</span>
                         {% elseif listKey == 'gift' %}
-                            <span class="label label-default" style="background:#7a3e9d;margin-right:12px;">Gifted</span>
+                            <span class="badge" style="background:#7a3e9d;">Gifted</span>
+                            <span class="tb-sep">|</span>
                         {% elseif row.item_id %}
-                            <a class="btn btn-link" style="color:#1f3a5f;padding-right:12px;"
+                            <a class="btn btn-link" style="color:#1f3a5f;"
                                href="/ink-log?row={{ row.id }}">Ink it</a>
+                            <span class="tb-sep">|</span>
                         {% endif %}
                         {% if row.item_id %}
-                            <a class="btn btn-link" style="color:#2c5f45;padding-right:12px;"
-                               href="/favorites/add?item_id={{ row.item_id }}&amp;list={{ listKey }}&amp;copy=1&amp;return=/{{ listKey == 'owned' ? 'mypens' : (listKey == 'gift' ? 'gifts' : 'wishlist') }}">Add another copy</a>
+                            <a class="btn btn-link" style="color:#2c5f45;"
+                               href="/favorites/add?item_id={{ row.item_id }}&amp;list={{ listKey }}&amp;copy=1&amp;return=/{{ listPage }}">Add another version</a>
+                            <span class="tb-sep">|</span>
                         {% endif %}
-                        <a class="btn btn-link" style="color:#a62b1f;padding-right:0;"
-                           href="/favorites/remove?row_id={{ row.id }}&amp;list={{ listKey }}&amp;return=/{{ listKey == 'owned' ? 'mypens' : (listKey == 'gift' ? 'gifts' : 'wishlist') }}">Remove</a>
+                        <a class="btn btn-link" style="color:#a62b1f;"
+                           href="/favorites/remove?row_id={{ row.id }}&amp;list={{ listKey }}&amp;return=/{{ listPage }}">Remove</a>
                     </div>
                 </div>
 
@@ -108,8 +115,9 @@
                             <input name="variant_color" class="form-control input-sm" placeholder="e.g. burgundy" value="{{ row.variant_color }}">
                         </div>
                         <div class="col-sm-2 form-group">
-                            <label style="font-size:11px;text-transform:uppercase;color:#888;">&nbsp;</label>
-                            <button type="submit" class="btn btn-default btn-sm btn-block">Save</button>
+                            <label style="font-size:11px;text-transform:uppercase;color:#888;">My rating</label>
+                            <input name="member_rating" type="number" min="1" max="10" step="0.5"
+                                   class="form-control input-sm" placeholder="1-10" value="{{ row.member_rating }}">
                         </div>
                     </div>
                     <div class="row" style="margin-bottom:8px;">
@@ -139,7 +147,14 @@
                         </div>
                     </div>
                     {% endif %}
-                    <input name="notes" class="form-control input-sm" placeholder="Notes (private)" value="{{ row.notes }}">
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label style="font-size:11px;text-transform:uppercase;color:#888;">Notes (private)</label>
+                        <textarea name="notes" rows="3" class="form-control input-sm"
+                                  placeholder="Nib character, paper, the ink it likes, how it writes">{{ row.notes }}</textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    </div>
                 </form>
             </div>
         {% endfor %}

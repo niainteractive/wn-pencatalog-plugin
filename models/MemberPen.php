@@ -30,8 +30,28 @@ class MemberPen extends Model
     const EDITABLE = [
         'price_paid', 'acquired_on', 'condition',
         'nib_grind', 'variant_color', 'serial_no', 'notes', 'status', 'recipient',
-        'pen_make', 'pen_model',
+        'pen_make', 'pen_model', 'member_rating',
     ];
+
+    /**
+     * The member's own score for this pen, on the catalogue's 1-10 half-point
+     * scale. It is deliberately not called "rating": MemberList already exposes
+     * the catalogue's rating under that name, and two different numbers under one
+     * key would be indistinguishable in the template.
+     *
+     * Anything outside 1-10 becomes null rather than being stored, so a hand-made
+     * POST cannot leave 99 in the column.
+     */
+    public function setMemberRatingAttribute($value)
+    {
+        if ($value === null || $value === '') {
+            $this->attributes['member_rating'] = null;
+            return;
+        }
+
+        $score = round((float) $value * 2) / 2;
+        $this->attributes['member_rating'] = ($score >= 1 && $score <= 10) ? $score : null;
+    }
 
     public $belongsTo = [
         'item' => [Item::class, 'key' => 'item_id'],

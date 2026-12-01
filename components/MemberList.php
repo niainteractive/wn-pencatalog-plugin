@@ -110,6 +110,7 @@ class MemberList extends ComponentBase
                 'recipient'   => $row->recipient,
                 'status'      => $row->status,
                 'notes'       => $row->notes,
+                'member_rating' => $row->member_rating,
                 'rating'      => $row->item ? $row->item->rating : null,
                 'nationality' => implode(', ', $byGroup['nationality'] ?? []),
                 'nib_type'    => implode(', ', $byGroup['nib-type'] ?? []),
