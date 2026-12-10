@@ -97,6 +97,16 @@ class CatalogTable extends ComponentBase
 
     protected function loadData()
     {
+        if (Settings::get('require_login', false) && !$this->userIsAllowed()) {
+            $this->restricted = true;
+            $this->page['catalogRestricted'] = true;
+            abort(403);
+        }
+
+        $this->rows = [];
+        $this->filterLinks = [];
+        $this->sortLinks = [];
+
         $base = rtrim((string) $this->property('baseUrl', '/pens'), '/');
         $this->page['filterBaseUrl'] = $base;
         $base = $base === '' ? '/pens' : $base;
