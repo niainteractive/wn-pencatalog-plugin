@@ -27,13 +27,22 @@
 
     {% for groupSlug, terms in filterLinks %}
         <div style="margin-top:8px; font-size:13px">
-            <strong>{{ groupLabels[groupSlug] ?? groupSlug }}:</strong>
-            {% for slug, meta in terms %}
-                <a href="{{ meta.url }}"
-                   style="display:inline-block; margin:2px 4px 2px 0; padding:2px 7px; border:1px solid #ccc; border-radius:10px; text-decoration:none; {% if meta.active %}background:#222; color:#fff{% endif %}">
-                    {{ meta.name }}
-                </a>
-            {% endfor %}
+            <label>
+                <strong>
+                    {{ groupLabels[groupSlug] ?? groupSlug }}:
+                </strong>
+
+                <select name="term[{{ groupSlug }}]">
+                    <option value="">Any</option>
+
+                    {% for slug, meta in terms %}
+                        <option value="{{ slug }}"
+                            {% if meta.active %}selected{% endif %}>
+                            {{ meta.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
         </div>
     {% endfor %}
 </form>
