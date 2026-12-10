@@ -329,13 +329,31 @@ class CatalogTable extends ComponentBase
 
     protected function queryString($params)
     {
+        $allowed = [
+            'q',
+            'make',
+            'rating',
+            'term',
+            'sort',
+            'dir',
+            'page',
+        ];
+
+        $params = array_intersect_key(
+            (array) $params,
+            array_flip($allowed)
+        );
+
         $clean = [];
-        foreach ((array) $params as $key => $value) {
+
+        foreach ($params as $key => $value) {
             if ($value === null || $value === '') {
                 continue;
             }
+
             $clean[$key] = $value;
         }
+
         $qs = http_build_query($clean);
 
         return $qs === '' ? '' : '?' . $qs;
