@@ -7,7 +7,7 @@ class CatalogThrottle
 {
     public function handle($request, Closure $next)
     {
-        if (!$request->is('pens', 'pens3')) {
+        if (!$request->is('pens', 'pens/*', 'pens3', 'pens3/*')) {
             return $next($request);
         }
 

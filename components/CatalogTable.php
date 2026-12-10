@@ -107,6 +107,44 @@ class CatalogTable extends ComponentBase
             abort(403);
         }
 
+        $limits = [
+            'q'      => 100,
+            'make'   => 100,
+            'sort'   => 20,
+            'dir'    => 4,
+            'rating' => 4,
+            'page'   => 6,
+        ];
+
+        foreach ($limits as $field => $maxLength) {
+            $value = get($field);
+
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            if (!is_string($value) || strlen($value) > $maxLength) {
+                abort(400, 'Invalid query parameter.');
+            }
+        }
+
+        $rating = get('rating');
+
+        if ($rating !== null && $rating !== '') {
+            if (!is_numeric($rating) || $rating < 0 || $rating > 10) {
+                abort(400, 'Invalid rating.');
+            }
+        }
+
+        $page = get('page');
+
+        if ($page !== null && $page !== '') {
+            if (!ctype_digit($page) || (int) $page < 1) {
+                abort(400, 'Invalid page number.');
+            }
+        }
+
+
         $this->rows = [];
         $this->filterLinks = [];
         $this->sortLinks = [];
