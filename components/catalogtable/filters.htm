@@ -18,11 +18,6 @@
             </select>
         </label>
 
-        {% for groupSlug, terms in filterLinks %}
-            {% for slug, meta in terms %}
-                {% if meta.active %}<input type="hidden" name="term[{{ groupSlug }}]" value="{{ slug }}">{% endif %}
-            {% endfor %}
-        {% endfor %}
         {% if get.sort %}<input type="hidden" name="sort" value="{{ get.sort }}">{% endif %}
         {% if get.dir %}<input type="hidden" name="dir" value="{{ get.dir }}">{% endif %}
 
