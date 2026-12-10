@@ -167,10 +167,26 @@ class CatalogTable extends ComponentBase
         }
 
         /* Term filters: ?term[nationality]=japanese */
-        $termFilters = (array) get('term');
-        $termFilters = array_filter(array_map('strval', $termFilters), function ($v) {
-            return $v !== '';
-        });
+        $termFilters = get('term', []);
+
+        if (!is_array($termFilters) || count($termFilters) > 10) {
+            abort(400, 'Invalid filters.');
+        }
+
+        foreach ($termFilters as $groupSlug => $termSlug) {
+            if (
+                !is_string($groupSlug) ||
+                !is_string($termSlug) ||
+                strlen($groupSlug) > 100 ||
+                strlen($termSlug) > 100
+            ) {
+                abort(400, 'Invalid filter value.');
+            }
+
+            if ($termSlug === '') {
+                unset($termFilters[$groupSlug]);
+            }
+        }
 
         foreach ($termFilters as $groupSlug => $termSlug) {
             $query->whereHas('terms', function ($q) use ($groupSlug, $termSlug) {
