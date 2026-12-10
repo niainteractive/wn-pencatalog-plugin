@@ -173,7 +173,7 @@ class CatalogTable extends ComponentBase
         /* Term filters: ?term[nationality]=japanese */
         $termFilters = get('term', []);
 
-        if (!is_array($termFilters) || count($termFilters) > 10) {
+        if (!is_array($termFilters) || count($termFilters) > 50) {
             abort(400, 'Invalid filters.');
         }
 
@@ -190,6 +190,10 @@ class CatalogTable extends ComponentBase
             if ($termSlug === '') {
                 unset($termFilters[$groupSlug]);
             }
+        }
+
+        if (count($termFilters) > 10) {
+            abort(400, 'Too many active filters.');
         }
 
         foreach ($termFilters as $groupSlug => $termSlug) {
