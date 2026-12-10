@@ -242,7 +242,13 @@ class CatalogTable extends ComponentBase
                 continue;
             }
             $nextDir = ($sort === $key && $dir === 'asc') ? 'desc' : 'asc';
-            $this->sortLinks[$key] = $base . $this->queryString(array_merge($_GET, ['sort' => $key, 'dir' => $nextDir]));
+            $this->sortLinks[$key] = $base . $this->queryString(
+                array_merge(request()->query(), [
+                    'sort' => $key,
+                    'dir'  => $nextDir,
+                    'page' => null,
+                ])
+            );
         }
 
         /* Filter links: every active group, capped so the page stays sane */
