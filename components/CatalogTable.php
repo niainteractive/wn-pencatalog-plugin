@@ -256,7 +256,15 @@ class CatalogTable extends ComponentBase
         }
 
         /* Filter links: every active group, capped so the page stays sane */
-        $groups = TermGroup::where('is_active', 1)->orderBy('sort_order')->get();
+        $groups = TermGroup::with([
+            'terms' => function ($query) {
+                $query->where('is_active', 1)
+                      ->orderBy('sort_order');
+            }
+        ])
+            ->where('is_active', 1)
+            ->orderBy('sort_order')
+            ->get();
         foreach ($groups as $group) {
             $terms = $group->terms()->where('is_active', 1)->orderBy('sort_order')->get();
             if ($terms->isEmpty()) {
