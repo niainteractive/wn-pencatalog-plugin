@@ -344,20 +344,35 @@ class CatalogTable extends ComponentBase
             'page',
         ];
 
-        $params = array_intersect_key(
+        $clean = array_intersect_key(
             (array) $params,
             array_flip($allowed)
         );
 
-        $clean = [];
+        $clean = array_filter($clean, function ($value) {
+            return $value !== null && $value !== '';
+        });
 
-        foreach ($params as $key => $value) {
-            if ($value === null || $value === '') {
-                continue;
+        if (isset($clean['term'])) {
+            if (!is_array($clean['term'])) {
+                unset($clean['term']);
+            } else {
+                $clean['term'] = array_filter(
+                    $clean['term'],
+                    function ($value) {
+                        return is_string($value) && $value !== '';
+                    }
+                );
+
+                ksort($clean['term']);
+
+                if (empty($clean['term'])) {
+                    unset($clean['term']);
+                }
             }
-
-            $clean[$key] = $value;
         }
+
+        ksort($clean);
 
         $qs = http_build_query($clean);
 
