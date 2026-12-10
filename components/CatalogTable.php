@@ -266,7 +266,7 @@ class CatalogTable extends ComponentBase
             ->orderBy('sort_order')
             ->get();
         foreach ($groups as $group) {
-            $terms = $group->terms()->where('is_active', 1)->orderBy('sort_order')->get();
+            $terms = $group->terms;
             if ($terms->isEmpty()) {
                 continue;
             }
