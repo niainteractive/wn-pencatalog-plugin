@@ -202,7 +202,12 @@ class CatalogTable extends ComponentBase
             $query->where('rating', '>=', $rating);
         }
 
-        $this->items = $query->paginate((int) $this->property('perPage', 50));
+        $perPage = max(
+            1,
+            min(50, (int) $this->property('perPage', 50))
+        );
+
+        $this->items = $query->paginate($perPage);
 
         /* Prepare rows */
         foreach ($this->items as $item) {
