@@ -260,7 +260,8 @@ class CatalogTable extends ComponentBase
             }
             foreach ($terms as $term) {
                 $active = (isset($termFilters[$group->slug]) && $termFilters[$group->slug] === $term->slug);
-                $params = $_GET;
+                $params = request()->query();
+                $params['term'] = $termFilters;
                 if ($active) {
                     unset($params['term'][$group->slug]);
                 } else {
