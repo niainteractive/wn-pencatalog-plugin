@@ -79,6 +79,12 @@ class CatalogTable extends ComponentBase
 
     public function onRun()
     {
+        if (Settings::get('require_login', false) && !$this->userIsAllowed()) {
+            $this->restricted = true;
+            $this->page['catalogRestricted'] = true;
+            return;
+        }
+
         $this->loadData();
     }
 
