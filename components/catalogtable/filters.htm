@@ -1,44 +1,62 @@
-<form method="get" action="{{ filterBaseUrl }}" style="margin:0 0 14px 0">
-    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end">
-        <label>Search<br>
-            <input type="text" name="q" value="{{ get.q }}" placeholder="make, model, inspiration"
-                   style="padding:4px; min-width:230px">
-        </label>
+<form class="pen-filters" method="get" action="{{ filterBaseUrl }}">
+    <h3 class="widget-title">Filter</h3>
 
-        <label>Make<br>
-            <input type="text" name="make" value="{{ get.make }}" placeholder="e.g. pilot" style="padding:4px">
-        </label>
+    <label class="pen-field">
+        <span>Search</span>
+        <input type="search"
+               name="q"
+               value="{{ searchQuery }}"
+               placeholder="make, model, inspiration"
+               maxlength="100">
+    </label>
 
-        <label>Rating at least<br>
-            <select name="rating" style="padding:4px">
-                <option value="">Any</option>
-                {% for r in ratingOptions %}
-                    <option value="{{ r }}" {% if get.rating == r %}selected{% endif %}>{{ r }}</option>
-                {% endfor %}
-            </select>
-        </label>
+    <label class="pen-field">
+        <span>Make</span>
+        <input type="text"
+               name="make"
+               value="{{ makeQuery }}"
+               placeholder="e.g. pilot"
+               maxlength="100">
+    </label>
 
-        {% for groupSlug, terms in filterLinks %}
-            {% for slug, meta in terms %}
-                {% if meta.active %}<input type="hidden" name="term[{{ groupSlug }}]" value="{{ slug }}">{% endif %}
+    <label class="pen-field">
+        <span>Rating at least</span>
+        <select name="rating">
+            <option value="">Any</option>
+            {% for r in ratingOptions %}
+            <option value="{{ r }}"
+                    {% if ratingQuery == r %}selected{% endif %}>
+                {{ r }}
+            </option>
             {% endfor %}
-        {% endfor %}
-        {% if get.sort %}<input type="hidden" name="sort" value="{{ get.sort }}">{% endif %}
-        {% if get.dir %}<input type="hidden" name="dir" value="{{ get.dir }}">{% endif %}
-
-        <button type="submit" style="padding:5px 12px">Filter</button>
-        <a href="{{ filterBaseUrl }}" style="padding:5px 12px">Reset</a>
-    </div>
+        </select>
+    </label>
 
     {% for groupSlug, terms in filterLinks %}
-        <div style="margin-top:8px; font-size:13px">
-            <strong>{{ groupLabels[groupSlug] ?? groupSlug }}:</strong>
+    <label class="pen-field">
+        <span>{{ groupLabels[groupSlug] ?? groupSlug }}</span>
+
+        <select name="term[{{ groupSlug }}]">
+            <option value="">Any</option>
+
             {% for slug, meta in terms %}
-                <a href="{{ meta.url }}"
-                   style="display:inline-block; margin:2px 4px 2px 0; padding:2px 7px; border:1px solid #ccc; border-radius:10px; text-decoration:none; {% if meta.active %}background:#222; color:#fff{% endif %}">
-                    {{ meta.name }}
-                </a>
+            <option value="{{ slug }}"
+                    {% if meta.active %}selected{% endif %}>
+                {{ meta.name }}
+            </option>
             {% endfor %}
-        </div>
+        </select>
+    </label>
     {% endfor %}
+
+    {% if get.sort %}
+    <input type="hidden" name="sort" value="{{ get.sort }}">
+    {% endif %}
+
+    {% if get.dir %}
+    <input type="hidden" name="dir" value="{{ get.dir }}">
+    {% endif %}
+
+    <button type="submit">Apply filters</button>
+    <a class="pen-clear" href="{{ filterBaseUrl }}">Clear all</a>
 </form>

@@ -103,6 +103,52 @@ class CatalogTable extends ComponentBase
 
     protected function loadData()
     {
+        if (Settings::get('require_login', false) && !$this->userIsAllowed()) {
+            abort(403);
+        }
+
+        $limits = [
+            'q'      => 100,
+            'make'   => 100,
+            'sort'   => 20,
+            'dir'    => 4,
+            'rating' => 4,
+            'page'   => 6,
+        ];
+
+        foreach ($limits as $field => $maxLength) {
+            $value = get($field);
+
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            if (!is_string($value) || strlen($value) > $maxLength) {
+                abort(400, 'Invalid query parameter.');
+            }
+        }
+
+        $rating = get('rating');
+
+        if ($rating !== null && $rating !== '') {
+            if (!is_numeric($rating) || $rating < 0 || $rating > 10) {
+                abort(400, 'Invalid rating.');
+            }
+        }
+
+        $page = get('page');
+
+        if ($page !== null && $page !== '') {
+            if (!ctype_digit($page) || (int) $page < 1) {
+                abort(400, 'Invalid page number.');
+            }
+        }
+
+
+        $this->rows = [];
+        $this->filterLinks = [];
+        $this->sortLinks = [];
+
         $base = rtrim((string) $this->property('baseUrl', '/pens'), '/');
         $this->page['filterBaseUrl'] = $base;
         $base = $base === '' ? '/pens' : $base;
@@ -163,10 +209,30 @@ class CatalogTable extends ComponentBase
         }
 
         /* Term filters: ?term[nationality]=japanese */
-        $termFilters = (array) get('term');
-        $termFilters = array_filter(array_map('strval', $termFilters), function ($v) {
-            return $v !== '';
-        });
+        $termFilters = get('term', []);
+
+        if (!is_array($termFilters) || count($termFilters) > 50) {
+            abort(400, 'Invalid filters.');
+        }
+
+        foreach ($termFilters as $groupSlug => $termSlug) {
+            if (
+                !is_string($groupSlug) ||
+                !is_string($termSlug) ||
+                strlen($groupSlug) > 100 ||
+                strlen($termSlug) > 100
+            ) {
+                abort(400, 'Invalid filter value.');
+            }
+
+            if ($termSlug === '') {
+                unset($termFilters[$groupSlug]);
+            }
+        }
+
+        if (count($termFilters) > 10) {
+            abort(400, 'Too many active filters.');
+        }
 
         foreach ($termFilters as $groupSlug => $termSlug) {
             $query->whereHas('terms', function ($q) use ($groupSlug, $termSlug) {
@@ -182,7 +248,12 @@ class CatalogTable extends ComponentBase
             $query->where('rating', '>=', $rating);
         }
 
-        $this->items = $query->paginate((int) $this->property('perPage', 50));
+        $perPage = max(
+            1,
+            min(50, (int) $this->property('perPage', 50))
+        );
+
+        $this->items = $query->paginate($perPage);
 
         /* Prepare rows */
         foreach ($this->items as $item) {
@@ -217,19 +288,34 @@ class CatalogTable extends ComponentBase
                 continue;
             }
             $nextDir = ($sort === $key && $dir === 'asc') ? 'desc' : 'asc';
-            $this->sortLinks[$key] = $base . $this->queryString(array_merge($_GET, ['sort' => $key, 'dir' => $nextDir]));
+            $this->sortLinks[$key] = $base . $this->queryString(
+                array_merge(request()->query(), [
+                    'sort' => $key,
+                    'dir'  => $nextDir,
+                    'page' => null,
+                ])
+            );
         }
 
         /* Filter links: every active group, capped so the page stays sane */
-        $groups = TermGroup::where('is_active', 1)->orderBy('sort_order')->get();
+        $groups = TermGroup::with([
+            'terms' => function ($query) {
+                $query->where('is_active', 1)
+                      ->orderBy('sort_order');
+            }
+        ])
+            ->where('is_active', 1)
+            ->orderBy('sort_order')
+            ->get();
         foreach ($groups as $group) {
-            $terms = $group->terms()->where('is_active', 1)->orderBy('sort_order')->get();
+            $terms = $group->terms;
             if ($terms->isEmpty()) {
                 continue;
             }
             foreach ($terms as $term) {
                 $active = (isset($termFilters[$group->slug]) && $termFilters[$group->slug] === $term->slug);
-                $params = $_GET;
+                $params = request()->query();
+                $params['term'] = $termFilters;
                 if ($active) {
                     unset($params['term'][$group->slug]);
                 } else {
@@ -309,13 +395,46 @@ class CatalogTable extends ComponentBase
 
     protected function queryString($params)
     {
-        $clean = [];
-        foreach ((array) $params as $key => $value) {
-            if ($value === null || $value === '') {
-                continue;
+        $allowed = [
+            'q',
+            'make',
+            'rating',
+            'term',
+            'sort',
+            'dir',
+            'page',
+        ];
+
+        $clean = array_intersect_key(
+            (array) $params,
+            array_flip($allowed)
+        );
+
+        $clean = array_filter($clean, function ($value) {
+            return $value !== null && $value !== '';
+        });
+
+        if (isset($clean['term'])) {
+            if (!is_array($clean['term'])) {
+                unset($clean['term']);
+            } else {
+                $clean['term'] = array_filter(
+                    $clean['term'],
+                    function ($value) {
+                        return is_string($value) && $value !== '';
+                    }
+                );
+
+                ksort($clean['term']);
+
+                if (empty($clean['term'])) {
+                    unset($clean['term']);
+                }
             }
-            $clean[$key] = $value;
         }
+
+        ksort($clean);
+
         $qs = http_build_query($clean);
 
         return $qs === '' ? '' : '?' . $qs;

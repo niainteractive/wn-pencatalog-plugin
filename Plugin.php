@@ -1,5 +1,7 @@
 <?php namespace Niainteractive\PenCatalog;
 
+use Illuminate\Contracts\Http\Kernel;
+use Niainteractive\PenCatalog\Classes\Middleware\CatalogThrottle;
 use System\Classes\PluginBase;
 use Niainteractive\PenCatalog\Models\Item;
 
@@ -13,6 +15,8 @@ class Plugin extends PluginBase
 {
     public function boot()
     {
+
+        app(Kernel::class)->pushMiddleware(CatalogThrottle::class);
         /*
          * Term selections arrive as dynamic "terms_<groupSlug>" attributes
          * (the per-group checklists are generated from the database), so they

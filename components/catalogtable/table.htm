@@ -75,7 +75,10 @@
     </li>
     {% endif %}
 
-    {% for page in 1..items.lastPage %}
+    {% set firstPage = max(1, items.currentPage - 2) %}
+    {% set lastPage = min(items.lastPage, items.currentPage + 2) %}
+
+    {% for page in firstPage..lastPage %}
     <li>
         <a href="{{ __SELF__.pageUrl(page) }}"
            {% if items.currentPage == page %}class="active" aria-current="page"{% endif %}>{{ page }}</a>
