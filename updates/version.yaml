@@ -119,3 +119,6 @@
 1.0.34:
     - "A member can rate their own pen. The catalogue rating describes the model; this is the score the owner gives the pen in their hand, 1-10 with half points, and it sits on the individual copy so two X450s can score differently. The notes field is now three lines instead of one."
     - add_member_rating.php
+
+1.0.35:
+    - "The Where to buy table now shows each offer's configuration label and notes, so two offers for the same pen that differ only in nib, feed or finish are distinguishable instead of looking like duplicate rows."

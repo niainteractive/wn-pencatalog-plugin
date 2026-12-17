@@ -142,6 +142,7 @@
             <thead>
                 <tr>
                     <th style="text-align:left; padding:5px 16px 5px 0">Vendor</th>
+                    <th style="text-align:left; padding:5px 16px 5px 0">Configuration</th>
                     <th style="text-align:left; padding:5px 16px 5px 0">Price</th>
                     <th style="text-align:left; padding:5px 16px 5px 0">Availability</th>
                     <th style="text-align:left; padding:5px 16px 5px 0">Link</th>
@@ -151,7 +152,12 @@
                 {% for offer in offers %}
                     <tr>
                         <td style="padding:5px 16px 5px 0">{{ offer.vendor ? offer.vendor.name : '—' }}</td>
-                        <td style="padding:5px 16px 5px 0">{{ offer.currency }} {{ offer.price }}</td>
+                        <td style="padding:5px 16px 5px 0; vertical-align:top; max-width:340px">
+                            {% if offer.label %}{{ offer.label }}{% endif %}
+                            {% if offer.notes %}<div style="font-size:12.5px; color:#6b7280; line-height:1.45; margin-top:2px">{{ offer.notes }}</div>{% endif %}
+                            {% if not offer.label and not offer.notes %}—{% endif %}
+                        </td>
+                        <td style="padding:5px 16px 5px 0; vertical-align:top">{{ offer.currency }} {{ offer.price }}</td>
                         <td style="padding:5px 16px 5px 0">{{ offer.availability }}</td>
                         <td style="padding:5px 16px 5px 0">
                             {% if offer.url %}<a href="{{ offer.url }}" rel="nofollow">visit</a>{% endif %}
