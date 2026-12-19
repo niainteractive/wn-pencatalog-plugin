@@ -75,8 +75,8 @@
     </li>
     {% endif %}
 
-    {% set firstPage = max(1, items.currentPage - 2) %}
-    {% set lastPage = min(items.lastPage, items.currentPage + 2) %}
+    {% set lastPage = min(items.lastPage, max(1, items.currentPage + 2)) %}
+    {% set firstPage = max(1, lastPage - 4) %}
 
     {% for page in firstPage..lastPage %}
     <li>

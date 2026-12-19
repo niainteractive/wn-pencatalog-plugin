@@ -255,6 +255,10 @@ class CatalogTable extends ComponentBase
 
         $this->items = $query->paginate($perPage);
 
+        if ($this->items->currentPage() > $this->items->lastPage()) {
+            abort(404);
+        }
+
         /* Prepare rows */
         foreach ($this->items as $item) {
             $byGroup = [];
@@ -314,18 +318,9 @@ class CatalogTable extends ComponentBase
             }
             foreach ($terms as $term) {
                 $active = (isset($termFilters[$group->slug]) && $termFilters[$group->slug] === $term->slug);
-                $params = request()->query();
-                $params['term'] = $termFilters;
-                if ($active) {
-                    unset($params['term'][$group->slug]);
-                } else {
-                    $params['term'][$group->slug] = $term->slug;
-                }
-                $params['page'] = null;
                 $this->filterLinks[$group->slug][$term->slug] = [
                     'name'   => $term->name,
                     'active' => $active,
-                    'url'    => $base . $this->queryString($params),
                 ];
             }
         }
